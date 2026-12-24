@@ -113,4 +113,32 @@ const flipAdm=()=>document.body.classList.toggle("adm");
 let buf="",taps=0,timer;
 addEventListener("keydown",e=>{if(!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName)&&e.key.length===1){buf=(buf+e.key.toLowerCase()).slice(-5);if(buf==="koyel"){buf="";flipAdm()}}});
 $("mark").onclick=()=>{taps++;clearTimeout(timer);timer=setTimeout(()=>taps=0,1100);if(taps>4){taps=0;flipAdm()}};
+  $("q").oninput=draw;
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
+  flt=b.dataset.f;
+  document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===b));
+  draw();
+});
+$("picFile").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,560/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s|0;c.height=im.height*s|0;c.getContext("2d").drawImage(im,0,0,c.width,c.height);picData=c.toDataURL("image/webp",.8)};im.src=r.result};
+  r.readAsDataURL(f);
+};
+$("addForm").onsubmit=e=>{
+  e.preventDefault();const d=new FormData(e.target);
+  list.unshift({id:"p"+Date.now(),name:d.get("name").trim(),tag:d.get("tag"),url:d.get("url").trim(),pic:picData||d.get("picUrl").trim()});
+  picData="";e.target.reset();save();draw();
+};
+$("grid").onclick=e=>{
+  const id=e.target.dataset.del;if(!id)return;
+  list=list.filter(x=>x.id!==id);save();draw();
+};
+$("expBtn").onclick=()=>navigator.clipboard?.writeText(JSON.stringify(list,null,2));
+$("rstBtn").onclick=()=>{list=structuredClone(BASE);save();draw()};
+const bgm=$("bgm"),sb=$("sndBtn"),sv=$("sndVol");bgm.volume=+sv.value;
+const ui=()=>sb.textContent=!bgm.paused?"Музыка: вкл":"Музыка: выкл";
+sb.onclick=()=>{bgm.paused?bgm.play().then(ui).catch(()=>{}):(bgm.pause(),ui())};
+sv.oninput=()=>{bgm.volume=+sv.value;if(bgm.volume>0&&bgm.paused)bgm.play().then(ui).catch(()=>{})};
+
 draw();</script></body></html>

@@ -1,958 +1,116 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>小米 MIX Alpha — Архив портов приложений</title>
-  <style>
-    :root {
-      --bg: #050507;
-      --surface: rgba(13, 14, 19, 0.84);
-      --surface-2: rgba(20, 22, 30, 0.9);
-      --border: rgba(255, 255, 255, 0.1);
-      --text: #f5f6fa;
-      --muted: #98a0b3;
-      --accent: #ff6900;
-      --cyan: #38bdf8;
-      --radius: 20px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      position: relative;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      min-height: 100vh;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background-image:
-        linear-gradient(180deg, rgba(5, 5, 7, 0.68), rgba(5, 5, 7, 0.86)),
-        radial-gradient(circle at 12% 10%, rgba(255, 105, 0, 0.14), transparent 34%),
-        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.13), transparent 36%),
-        var(--custom-bg, none);
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      filter: blur(12px);
-      transform: scale(1.06);
-      will-change: transform;
-    }
-
-    .container {
-      width: min(1140px, 92%);
-      margin: 0 auto;
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(14px);
-      background: rgba(5, 5, 7, 0.78);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 0;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }
-
-    .mi-badge {
-      display: grid;
-      place-items: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 20px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-
-    .nav-links a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .nav-links a:hover { color: var(--text); }
-
-    .audio-ctl {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .audio-btn {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .audio-btn.playing {
-      border-color: var(--accent);
-      color: #ffb078;
-    }
-
-    .audio-vol {
-      width: 72px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .hero {
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 36px;
-      align-items: center;
-      padding: 52px 0 36px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 105, 0, 0.45);
-      background: rgba(255, 105, 0, 0.1);
-      color: #ffb078;
-      font-size: 12px;
-      margin-bottom: 16px;
-    }
-
-    h1 {
-      font-size: clamp(2rem, 4.4vw, 3.35rem);
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      margin-bottom: 14px;
-    }
-
-    .hero p {
-      color: var(--muted);
-      max-width: 56ch;
-      margin-bottom: 24px;
-    }
-
-    .specs-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .spec-chip {
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      backdrop-filter: blur(8px);
-    }
-
-    .spec-chip strong {
-      display: block;
-      font-size: 15px;
-      color: var(--text);
-    }
-
-    .phone-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .phone-wrap {
-      width: 246px;
-      height: 440px;
-      border-radius: 36px;
-      padding: 4px;
-      background: linear-gradient(135deg, var(--accent), #2a2f3d 45%, var(--cyan));
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(56, 189, 248, 0.12);
-      position: relative;
-      transition: transform 0.35s ease;
-    }
-
-    .phone-screen {
-      width: 100%;
-      height: 100%;
-      border-radius: 32px;
-      background: radial-gradient(circle at 50% 35%, #16243a, #07080c 72%);
-      padding: 20px 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .edge-meter {
-      position: absolute;
-      right: 6px;
-      top: 50%;
-      transform: translateY(-50%);
-      writing-mode: vertical-rl;
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      color: rgba(255, 255, 255, 0.55);
-    }
-
-    .camera-strip {
-      position: absolute;
-      inset: 0 auto 0 50%;
-      transform: translateX(-50%);
-      width: 46px;
-      background: #0a0a0d;
-      border-left: 1px solid rgba(255, 255, 255, 0.16);
-      border-right: 1px solid rgba(255, 255, 255, 0.16);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      padding-top: 28px;
-      gap: 16px;
-    }
-
-    .lens {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #38bdf8, #0f172a 60%, #000);
-      border: 2px solid #2b2f3a;
-    }
-
-    .lens.main {
-      width: 30px;
-      height: 30px;
-      border-color: var(--accent);
-    }
-
-    .phone-wrap.back .camera-strip { display: flex; }
-
-    .flip-btn {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 13px;
-    }
-
-    .flip-btn:hover { border-color: var(--accent); }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin: 22px 0;
-    }
-
-    .search {
-      flex: 1 1 260px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px 16px;
-      border-radius: 14px;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .search:focus { border-color: var(--accent); }
-
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .filter-btn {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 13px;
-    }
-
-    .filter-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .panel-bar {
-      display: none;
-      margin: 0 0 22px;
-      padding: 18px;
-      border-radius: var(--radius);
-      background: rgba(20, 22, 30, 0.92);
-      border: 1px solid rgba(255, 105, 0, 0.6);
-      gap: 12px;
-      backdrop-filter: blur(10px);
-    }
-
-    .panel-bar.active { display: grid; }
-
-    .panel-bar-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .panel-form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px;
-    }
-
-    .panel-input {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
-      outline: none;
-      width: 100%;
-    }
-
-    .panel-input:focus { border-color: var(--accent); }
-
-    .panel-form .wide { grid-column: 1 / -1; }
-
-    .file-label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--bg);
-      color: var(--muted);
-      border: 1px dashed rgba(255, 255, 255, 0.22);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 12.5px;
-      cursor: pointer;
-    }
-
-    .file-label:hover { border-color: var(--accent); color: var(--text); }
-    .file-label input { display: none; }
-
-    .preview-thumb {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      object-fit: cover;
-      display: none;
-      border: 1px solid var(--border);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 18px;
-      padding-bottom: 42px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      backdrop-filter: blur(10px);
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(255, 105, 0, 0.55);
-    }
-
-    .card-cover {
-      width: 100%;
-      height: 150px;
-      object-fit: cover;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 6px;
-    }
-
-    .app-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      background: linear-gradient(135deg, rgba(255, 105, 0, 0.28), rgba(56, 189, 248, 0.22));
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 18px;
-      flex-shrink: 0;
-    }
-
-    .badge {
-      font-size: 11px;
-padding: 4px 10px;
-border-radius: 999px;
-background: var(--surface-2);
-color: var(--muted);
-border: 1px solid var(--border);
-}
-.badge.root-required {
-color: #fca5a5;
-border-color: rgba(239, 68, 68, 0.45);
-background: rgba(239, 68, 68, 0.14);
-}
-.badge.root-optional {
-color: #fde68a;
-border-color: rgba(245, 158, 11, 0.45);
-background: rgba(245, 158, 11, 0.14);
-}
-.badge.root-none {
-color: #86efac;
-border-color: rgba(34, 197, 94, 0.45);
-background: rgba(34, 197, 94, 0.14);
-}
-.card h3 { font-size: 17px; }
-.card p { font-size: 13.5px; color: var(--muted); flex: 1; }
-.meta {
-display: flex;
-flex-wrap: wrap;
-gap: 8px;
-font-size: 12px;
-color: #c5ccdc;
-}
-.card-actions {
-display: flex;
-gap: 10px;
-margin-top: 4px;
-}
-.btn-primary, .btn-ghost {
-flex: 1;
-padding: 10px 12px;
-border-radius: 12px;
-font-size: 13px;
-font-weight: 600;
-cursor: pointer;
-border: none;
-}
-.btn-primary {
-background: var(--accent);
-color: #fff;
-}
-.btn-ghost {
-background: var(--surface-2);
-color: var(--text);
-border: 1px solid var(--border);
-}
-.btn-danger {
-background: rgba(239, 68, 68, 0.16);
-color: #fca5a5;
-border: 1px solid rgba(239, 68, 68, 0.45);
-padding: 10px 12px;
-border-radius: 12px;
-font-size: 13px;
-font-weight: 600;
-cursor: pointer;
-display: none;
-}
-body.manage-active .btn-danger { display: block; }
-.note {
-background: rgba(255, 105, 0, 0.08);
-border: 1px solid rgba(255, 105, 0, 0.3);
-border-radius: 16px;
-padding: 16px 20px;
-margin-bottom: 42px;
-font-size: 13.5px;
-color: #ffd7bd;
-backdrop-filter: blur(8px);
-}
-dialog {
-margin: auto;
-background: #101219;
-color: var(--text);
-border: 1px solid var(--border);
-border-radius: 20px;
-padding: 24px;
-width: min(480px, 92%);
-}
-dialog::backdrop {
-background: rgba(0, 0, 0, 0.72);
-backdrop-filter: blur(4px);
-}
-dialog h4 { font-size: 19px; margin-bottom: 8px; }
-dialog p, dialog li { font-size: 14px; color: var(--muted); }
-dialog ul { padding-left: 18px; margin: 12px 0 18px; display: grid; gap: 6px; }
-@media (max-width: 820px) {
-.hero { grid-template-columns: 1fr; text-align: left; }
-.nav-links { display: none; }
-}
-
-
-MI
-小米 MIX Alpha Ports
-
-
-Каталог APK
-Установка
-
-
-Музыка: выкл
-
-
-
-环绕屏 Surround Display · MIUI 11 Alpha
-Порты приложений с 小米 MIX Alpha
-Коллекция системных утилит, лаунчера, живых обоев и виджетов боковых граней,
-адаптированных под обычные смартфоны Android и оболочки MIUI / HyperOS.
-180.6%Покрытие экрана
-7.92″ OLED2088 × 2250 px
-108 МпКамера в полосе
-
-5G · 98%
-15:30
-Surround UI Active
-
-
-Боковая кромка: уведомления, заряд, громкость
-
-SURROUND EDGE 180.6%
-
-
-
-
-
-
-
-Показать тыльную полосу камеры
-Все
-Система
-Визуал
-Камера
-
-Управление каталогом
-
-Экспорт JSON
-Сбросить базу
-Выйти
-
-
-
-
-
-
-no need root
-can Root
-Root
-
-
-Система
-Визуал
-Камера
-
-
-Добавить прогу
-
-Перед установкой APK: проверяй совместимость с версией Android и оболочки MIUI / HyperOS,
-а также сверяй контрольную сумму SHA-256 загружаемого файла.
-Закрыть
-const BG_CANDIDATES = [
-"wallpaper.jpg",
-"wallpaper.png",
-"wallpaper.webp"
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alpha Vault</title><style>
+:root{--paper:#060609;--card:rgba(15,16,22,.85);--fg:#f2f4f8;--fade:#95a0b4;--ember:#ff6d0a}
+body::before{content:"";position:fixed;inset:-24px;z-index:-1;background:center/cover var(--wp,none);filter:blur(12px)}
+.bar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(6,6,9,.82)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100svh;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{width:min(1140px,100% - 28px);margin-inline:auto}
+.btn,.chip,.inp{min-height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:var(--card);color:var(--fg);padding:9px 14px;font-size:14px;cursor:pointer}
+.btn.hot,.chip.on{background:var(--ember);border-color:var(--ember);color:#fff;font-weight:600}
+.btn.del{display:none;border-color:rgba(239,68,68,.5);color:#fca5a5;background:rgba(239,68,68,.16)}
+body.adm .btn.del{display:inline-flex;align-items:center;justify-content:center}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;padding:28px 0}
+.slab{width:min(230px,68vw);aspect-ratio:9/16;margin-inline:auto;border-radius:30px;padding:16px;border:2px solid var(--ember);background:radial-gradient(circle at 50% 30%,#18263d,#07080c 74%);display:flex;flex-direction:column;justify-content:space-between}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.tools .inp{flex:1 1 220px;cursor:text}
+.adm-box{display:none;gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));padding:16px;margin-bottom:18px;border-radius:16px;background:var(--card);border:1px solid var(--ember)}
+body.adm .adm-box{display:grid}
+.adm-box .full{grid-column:1/-1}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:32px}
+.item{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;backdrop-filter:blur(10px)}
+.item img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:11px}
+.tag{padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:var(--fade)}
+.tag.r-yes{color:#fca5a5;border-color:rgba(239,68,68,.45)}
+.tag.r-can{color:#fde68a;border-color:rgba(245,158,11,.45)}
+.tag.r-no{color:#86efac;border-color:rgba(34,197,94,.45)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.row .btn{flex:1 1 90px}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.hero,.grid,.adm-box{grid-template-columns:1fr}.inp{font-size:16px}}
+</style></head>
+<body>
+<header class="bar">
+  <strong id="mark" style="cursor:pointer;user-select:none">MI · 小米 MIX Alpha</strong>
+  <div style="display:flex;align-items:center;gap:8px">
+    <button type="button" class="btn" id="sndBtn">Музыка: выкл</button>
+    <input type="range" id="sndVol" min="0" max="1" step="0.05" value="0.35" style="width:68px;accent-color:var(--ember)">
+  </div>
+</header>
+<video id="bgm" src="music.mp4" loop preload="auto" playsinline hidden></video>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1 style="font-size:clamp(1.8rem,4vw,3rem);line-height:1.12;margin-bottom:10px">Порты приложений с 小米 MIX Alpha</h1>
+      <p style="color:var(--fade)">Системные утилиты, живые обои и виджеты граней под смартфоны Android.</p>
+    </div>
+    <div class="slab" id="slab">
+      <div style="font-size:12px;color:var(--fade)">5G · 98%</div>
+      <div style="font-size:38px;font-weight:300">15:30</div>
+      <div style="font-size:12px;color:#ffb078">Surround Display 180.6%</div>
+    </div>
+  </section>
+  <div class="tools">
+    <input class="inp" id="q" type="search" placeholder="Поиск по названию или тегу...">
+    <button type="button" class="chip on" data-f="all">Все</button>
+    <button type="button" class="chip" data-f="no need root">no need root</button>
+    <button type="button" class="chip" data-f="can Root">can Root</button>
+    <button type="button" class="chip" data-f="Root">Root</button>
+  </div>
+  <form class="adm-box" id="addForm">
+    <input class="inp" name="name" placeholder="Название проги" required>
+    <input class="inp" name="url" type="url" placeholder="Ссылка на скачивание (https://...)" required>
+    <select class="inp" name="tag">
+      <option value="no need root">no need root</option>
+      <option value="can Root">can Root</option>
+      <option value="Root">Root</option>
+    </select>
+    <input class="inp" id="picFile" type="file" accept="image/*">
+    <input class="inp full" name="picUrl" placeholder="Или прямая ссылка на фото (URL)">
+    <button type="submit" class="btn hot">Добавить</button>
+    <button type="button" class="btn" id="expBtn">Экспорт JSON</button>
+    <button type="button" class="btn" id="rstBtn">Сбросить</button>
+  </form>
+  <section class="grid" id="grid"></section>
+</main>
+<script>
+const W=["wallpaper.jpg","wallpaper.png","wallpaper.webp"];
+(function bg(i){
+  if(i>=W.length)return;
+  const im=new Image();
+  im.onload=()=>document.documentElement.style.setProperty("--wp",`url("${W[i]}")`);
+  im.onerror=()=>bg(i+1);
+  im.src=W[i];
+})(0);
+
+const BASE=[
+  {id:"a1",name:"MIUI System Launcher Alpha",tag:"no need root",url:"https://example.com",pic:""},
+  {id:"a2",name:"Edge Status Overlay",tag:"can Root",url:"https://example.com",pic:""},
+  {id:"a3",name:"108MP Camera UI Mod",tag:"Root",url:"https://example.com",pic:""}
 ];
-function loadCustomBackground(index = 0) {
-if (index >= BG_CANDIDATES.length) return;
-const src = BG_CANDIDATES[index];
-const probe = new Image();
-probe.onload = () => {
-document.documentElement.style.setProperty("--custom-bg", url("${src}"));
-};
-probe.onerror = () => loadCustomBackground(index + 1);
-probe.src = src;
-}
-loadCustomBackground();
-const DEFAULT_PORTS = [
-{
-id: "launcher",
-icon: "L",
-photo: "",
-name: "MIUI System Launcher Alpha",
-category: "system",
-catLabel: "Система",
-rootTag: "no need root",
-version: "ALPHA-4.10.6",
-android: "Android 9+",
-desc: "Ранние сборки рабочего стола с меню приложений, плавными жестами и сеткой под вытянутый экран.",
-notes: [
-"На не-Xiaomi прошивках часть системных анимаций не запускается.",
-"При конфликте подписи APK ставится только поверх совместимой ветки MIUI."
-],
-downloadUrl: "#replace-with-launcher-apk"
-},
-{
-id: "wave-wp",
-icon: "W",
-photo: "",
-name: "Surround Wave Live Wallpaper",
-category: "visual",
-catLabel: "Визуал",
-rootTag: "no need root",
-version: "Port 1.2",
-android: "Android 8+",
-desc: "Живые обои с перетекающей волной света, которая имитирует переход изображения через боковые грани.",
-notes: [
-"Работает на большинстве AMOLED-экранов без root-доступа.",
-"На 60 Гц анимация плавная, на 120 Гц расход батареи выше."
-],
-downloadUrl: "#replace-with-wallpaper-apk"
-},
-{
-id: "edge-bar",
-icon: "E",
-photo: "",
-name: "Edge Status & Charging Overlay",
-category: "system",
-catLabel: "Система",
-rootTag: "can Root",
-version: "Port 0.9b",
-android: "Android 9+",
-desc: "Индикаторы заряда, громкости и уведомлений вдоль боковой кромки экрана в стиле MIX Alpha.",
-notes: [
-"Требуется разрешение на отображение поверх других окон.",
-"С Root открываются расширенные системные триггеры."
-],
-downloadUrl: "#replace-with-edge-apk"
-},
-{
-id: "cam-ui",
-icon: "C",
-photo: "",
-name: "108MP Pro Camera UI Mod",
-category: "camera",
-catLabel: "Камера",
-rootTag: "Root",
-version: "Mod 2.0",
-android: "Android 10+",
-desc: "Интерфейс камеры с переключателем превью на внешний экран и быстрым профилем высокого разрешения.",
-notes: [
-"Для системной интеграции модулей требуется Root.",
-"На обычных смартфонах работает базовый интерфейс съёмки."
-],
-downloadUrl: "#replace-with-camera-apk"
-}
-];
-const STORAGE_KEY = "mix_alpha_ports_v2";
-const CAT_LABELS = { system: "Система", visual: "Визуал", camera: "Камера" };
-const ROOT_CLASSES = {
-"Root": "root-required",
-"can Root": "root-optional",
-"no need root": "root-none"
-};
-let portsData = (() => {
-try {
-const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-return Array.isArray(saved) ? saved : structuredClone(DEFAULT_PORTS);
-} catch {
-return structuredClone(DEFAULT_PORTS);
-}
-})();
-const grid = document.getElementById("appsGrid");
-const searchInput = document.getElementById("searchInput");
-const filterBar = document.getElementById("filterBar");
-const modal = document.getElementById("infoModal");
-const panelBar = document.getElementById("panelBar");
-const panelForm = document.getElementById("panelForm");
-const photoFile = document.getElementById("photoFile");
-const photoPreview = document.getElementById("photoPreview");
-const fileNameLabel = document.getElementById("fileNameLabel");
-let currentCat = "all";
-let uploadedPhotoData = "";
-function savePorts() {
-try {
-localStorage.setItem(STORAGE_KEY, JSON.stringify(portsData));
-} catch {
-alert("Хранилище браузера заполнено. Удали старые записи или укажи фото по ссылке.");
-}
-}
-function escapeHtml(str) {
-return String(str ?? "")
-.replace(/&/g, "&")
-.replace(/</g, "<")
-.replace(/>/g, ">")
-.replace(/"/g, """);
-}
-function safeImageSrc(src) {
-const val = String(src || "").trim();
-if (/^https?:///i.test(val) || /^data:image/(png|jpeg|jpg|webp|gif);base64,/i.test(val)) {
-return val;
-}
-return "";
-}
-function compressImage(file) {
-return new Promise(resolve => {
-const reader = new FileReader();
-reader.onload = () => {
-const img = new Image();
-img.onload = () => {
-const maxSide = 560;
-const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-const canvas = document.createElement("canvas");
-canvas.width = Math.round(img.width * scale);
-canvas.height = Math.round(img.height * scale);
-canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-resolve(canvas.toDataURL("image/webp", 0.8));
-};
-img.onerror = () => resolve(String(reader.result || ""));
-img.src = String(reader.result || "");
-};
-reader.onerror = () => resolve("");
-reader.readAsDataURL(file);
-});
-}
-photoFile.addEventListener("change", async () => {
-const file = photoFile.files?.[0];
-if (!file) return;
-uploadedPhotoData = await compressImage(file);
-if (uploadedPhotoData) {
-photoPreview.src = uploadedPhotoData;
-photoPreview.style.display = "block";
-fileNameLabel.textContent = file.name.slice(0, 18);
-}
-});
-function render() {
-const q = searchInput.value.trim().toLowerCase();
-const filtered = portsData.filter(item => {
-const matchCat = currentCat === "all" || item.category === currentCat;
-const matchText =
-(item.name || "").toLowerCase().includes(q) ||
-(item.desc || "").toLowerCase().includes(q) ||
-(item.rootTag || "").toLowerCase().includes(q) ||
-(item.version || "").toLowerCase().includes(q);
-return matchCat && matchText;
-});
-grid.innerHTML = filtered.map(item => {
-const cover = safeImageSrc(item.photo);
-const rootTag = item.rootTag || "no need root";
-const rootCls = ROOT_CLASSES[rootTag] || "root-none";
-return <article class="card"> ${cover ?` : ""}
+const KEY="alpha_vault_v1";
+const TAG_CLS={"Root":"r-yes","can Root":"r-can","no need root":"r-no"};
+let list=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return Array.isArray(s)?s:structuredClone(BASE)}catch{return structuredClone(BASE)}})();
+let flt="all",picData="";
 
-${escapeHtml(item.icon || "P")}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(String(u||"").trim())?String(u).trim():"";
+const safePic=p=>{const v=String(p||"").trim();return /^https?:\/\//i.test(v)||/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(v)?v:""};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(list))}catch{alert("Память браузера заполнена — укажи фото ссылкой.")}};
 
-${escapeHtml(rootTag)}
-${escapeHtml(item.catLabel || "Система")}
-
-
-${escapeHtml(item.name)}
-${escapeHtml(item.desc || "Порт приложения для Android.")}
-${escapeHtml(item.version || "Port")}
-·
-${escapeHtml(item.android || "Android 9+")}
-
-
-Скачать
-Детали
-Удалить
-
-
-; }).join("") || Ничего не найдено по запросу.`;
+function draw(){
+  const term=$("q").value.trim().toLowerCase();
+  const rows=list.filter(x=>(flt==="all"||x.tag===flt)&&((x.name||"").toLowerCase().includes(term)||(x.tag||"").toLowerCase().includes(term)));
+  $("grid").innerHTML=rows.map(x=>{
+    const p=safePic(x.pic),href=safeUrl(x.url),t=x.tag||"no need root";
+    return `<article class="item">${p?`<img src="${esc(p)}" alt="${esc(x.name)}">`:""}<div class="tags"><span class="tag ${TAG_CLS[t]||"r-no"}">${esc(t)}</span></div><h3>${esc(x.name)}</h3><div class="row">${href?`<a class="btn hot" style="text-align:center;text-decoration:none" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Скачать</a>`:`<span class="btn">Нет ссылки</span>`}<button type="button" class="btn del" data-del="${esc(x.id)}">Удалить</button></div></article>`;
+  }).join("")||`<p style="color:var(--fade)">Ничего не найдено.</p>`;
 }
-function openModal(item, isDownload) {
-if (!item) return;
-document.getElementById("modalTitle").textContent = item.name;
-document.getElementById("modalDesc").textContent = isDownload
-? Ссылка для скачивания пока не привязана (${item.downloadUrl}). Укажи прямой https:// URL.
-: (item.desc || "Порт приложения для Android.");
-const notes = [
-Режим: ${item.rootTag || "no need root"},
-...(item.notes || [])
-];
-document.getElementById("modalList").innerHTML = notes
-.map(n => <li>${escapeHtml(n)}</li>)
-.join("");
-modal.showModal();
-}
-grid.addEventListener("click", e => {
-const delId = e.target.dataset.del;
-const infoId = e.target.dataset.info;
-const dlId = e.target.dataset.dl;
-if (delId && document.body.classList.contains("manage-active")) {
-portsData = portsData.filter(p => p.id !== delId);
-savePorts();
-render();
-return;
-}
-if (infoId) {
-openModal(portsData.find(p => p.id === infoId), false);
-}
-if (dlId) {
-const item = portsData.find(p => p.id === dlId);
-if (!item) return;
-if (/^https?:///i.test(item.downloadUrl)) {
-window.open(item.downloadUrl, "_blank", "noopener,noreferrer");
-} else {
-openModal(item, true);
-}
-}
-});
-filterBar.addEventListener("click", e => {
-if (!e.target.dataset.cat) return;
-currentCat = e.target.dataset.cat;
-filterBar.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b === e.target));
-render();
-});
-searchInput.addEventListener("input", render);
-document.getElementById("closeModal").addEventListener("click", () => modal.close());
-const phoneMock = document.getElementById("phoneMock");
-const flipBtn = document.getElementById("flipBtn");
-flipBtn.addEventListener("click", () => {
-const isBack = phoneMock.classList.toggle("back");
-flipBtn.textContent = isBack ? "Показать лицевой экран" : "Показать тыльную полосу камеры";
-});
-let keyBuffer = "";
-const SEQ = String.fromCharCode(107, 111, 121, 101, 108);
-function setManageState(on) {
-document.body.classList.toggle("manage-active", on);
-panelBar.classList.toggle("active", on);
-}
-document.addEventListener("keydown", e => {
-const tag = document.activeElement?.tagName;
-if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-if (e.key.length !== 1) return;
-keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-SEQ.length);
-if (keyBuffer === SEQ) {
-keyBuffer = "";
-setManageState(!document.body.classList.contains("manage-active"));
-}
-});
-panelForm.addEventListener("submit", e => {
-e.preventDefault();
-const fd = new FormData(panelForm);
-const name = String(fd.get("name") || "").trim();
-const category = String(fd.get("category") || "system");
-const rootTag = String(fd.get("rootTag") || "no need root");
-const photoUrl = String(fd.get("photoUrl") || "").trim();
-portsData.unshift({
-id: port-${Date.now()},
-icon: name.charAt(0).toUpperCase() || "P",
-photo: uploadedPhotoData || photoUrl,
-name,
-category,
-catLabel: CAT_LABELS[category] || "Система",
-rootTag,
-version: String(fd.get("version") || "").trim() || "Port",
-android: String(fd.get("android") || "").trim() || "Android 9+",
-desc: String(fd.get("desc") || "").trim() || "Добавлено в локальный каталог.",
-notes: ["Добавлено в локальный каталог."],
-downloadUrl: String(fd.get("downloadUrl") || "").trim()
-});
-uploadedPhotoData = "";
-photoPreview.style.display = "none";
-photoPreview.removeAttribute("src");
-fileNameLabel.textContent = "Прикрепить фото";
-panelForm.reset();
-savePorts();
-render();
-});
-document.getElementById("panelExit").addEventListener("click", () => setManageState(false));
-document.getElementById("panelReset").addEventListener("click", () => {
-portsData = structuredClone(DEFAULT_PORTS);
-savePorts();
-render();
-});
-document.getElementById("panelExport").addEventListener("click", () => {
-navigator.clipboard?.writeText(JSON.stringify(portsData, null, 2));
-});
-const bgMusic = document.getElementById("bgMusic");
-const audioToggle = document.getElementById("audioToggle");
-const audioVol = document.getElementById("audioVol");
-bgMusic.volume = Number(audioVol.value);
-function syncAudioUI() {
-const active = !bgMusic.paused && !bgMusic.muted;
-audioToggle.textContent = active ? "Музыка: вкл" : "Музыка: выкл";
-audioToggle.classList.toggle("playing", active);
-}
-async function startMusic() {
-bgMusic.muted = false;
-try {
-await bgMusic.play();
-} catch {
-// Браузер ждёт явного клика пользователя
-}
-syncAudioUI();
-}
-audioToggle.addEventListener("click", e => {
-e.stopPropagation();
-if (bgMusic.paused || bgMusic.muted) {
-startMusic();
-} else {
-bgMusic.pause();
-syncAudioUI();
-}
-});
-audioVol.addEventListener("input", () => {
-bgMusic.volume = Number(audioVol.value);
-if (bgMusic.volume > 0 && bgMusic.paused) startMusic();
-});
-document.addEventListener("pointerdown", () => {
-if (bgMusic.paused) startMusic();
-}, { once: true });
-document.addEventListener("keydown", () => {
-if (bgMusic.paused) startMusic();
-}, { once: true });
-syncAudioUI();
-render();
-
-
+const flipAdm=()=>document.body.classList.toggle("adm");
+let buf="",taps=0,timer;
+addEventListener("keydown",e=>{if(!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName)&&e.key.length===1){buf=(buf+e.key.toLowerCase()).slice(-5);if(buf==="koyel"){buf="";flipAdm()}}});
+$("mark").onclick=()=>{taps++;clearTimeout(timer);timer=setTimeout(()=>taps=0,1100);if(taps>4){taps=0;flipAdm()}};
+draw();</script></body></html>
